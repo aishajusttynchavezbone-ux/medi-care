@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MediCare - Sistema de Enfermería (Escuela)</title>
+
+  <!-- Fuentes e íconos -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;600;800&display=swap" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+
+  <style>
+    /* ===== Base/futurista manteniendo paleta ===== */
+    :root{
+      --bg:#e6f2fa;
+      --accent:#0078d4;
+      --accent-dark:#0a66c2;
+      --orange:#f7931e;
+      --text:#164381;
+      --card:#ffffff;
+      --muted:#a8d1f0;
+      --glass: rgba(255,255,255,0.6);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+    body{
+      background: linear-gradient(180deg,var(--bg),#f5fbff);
+      color:var(--text);
+      display:flex;
+      min-height:100vh;
+      gap:0;
+      align-items:stretch;
+    }
+
+    /* Sidebar */
+    .sidebar{
+      width:260px;
+      background:linear-gradient(180deg,var(--card), #f7fbff);
+      box-shadow: 4px 0 24px rgba(10,30,80,0.06);
+      padding:22px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      border-right: 1px solid rgba(10,30,80,0.04);
+    }
+    .logo{font-weight:800;color:var(--accent);font-size:1.3rem;display:flex;align-items:center;gap:10px}
+    .logo i{font-size:1.4rem;color:var(--accent-dark)}
+    nav ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+    nav a{
+      display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;
+      color:var(--text);text-decoration:none;font-weight:700;
+      transition:all .18s ease;
+      border-left: 4px solid transparent;
+    }
+    nav a i{min-width:18px;color:var(--accent-dark)}
+    nav a:hover, nav a.active{
+      background:linear-gradient(90deg, rgba(7,120,212,0.06), rgba(247,147,30,0.02));
+      border-left-color:var(--orange);
+      transform:translateX(4px);
+    }
+
+    /* Top header */
+    .topbar{
+      position:fixed;left:260px;right:0;top:0;height:64px;display:flex;align-items:center;gap:12px;
+      padding:0 18px;background:linear-gradient(90deg, rgba(212,241,252,0.9), rgba(255,255,255,0.6));
+      box-shadow:0 6px 18px rgba(10,30,80,0.06);z-index:50;
+    }
+    .titlebar{position:fixed;left:260px;top:0;display:flex;align-items:center;gap:8px;padding-left:18px;height:64px;font-weight:800;color:var(--accent)}
+    .titlebar i{color:var(--accent-dark)}
+    .controls{margin-left:auto;display:flex;align-items:center;gap:10px}
+    .btn{
+      background:var(--card);border:none;padding:8px 12px;border-radius:999px;cursor:pointer;font-weight:700;
+      box-shadow:0 2px 8px rgba(5,20,60,0.04);
+    }
+    .icon-btn{background:none;border:none;cursor:pointer;font-size:1.15rem;color:var(--text)}
+    .role-select{padding:8px;border-radius:999px;border:1px solid var(--muted);background:transparent;font-weight:700}
+
+    /* Content */
+    main.main{
+      margin-left:260px;margin-top:64px;padding:26px;flex:1;overflow:auto;
+    }
+    .info-banner{background:linear-gradient(90deg,#c3e4f7,#e9f9ff);padding:12px 16px;border-radius:12px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:10px}
+
+    /* Cards & form */
+    .card{background:var(--card);padding:20px;border-radius:12px;box-shadow:0 6px 20px rgba(10,30,80,0.03);margin-top:16px}
+    form{display:block}
+    .form-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+    .form-row > div{flex:1 1 260px;min-width:220px}
+    label{display:block;font-weight:700;margin-bottom:6px}
+    input[type="text"],input[type="date"],input[type="number"],input[type="email"],select,textarea{
+      width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--muted);font-size:1rem;background:linear-gradient(180deg, #fff, #fbfdff);
+    }
+    textarea{min-height:70px;resize:vertical}
+    .primary-btn{background:var(--orange);color:white;padding:10px 16px;border-radius:12px;border:none;font-weight:800;cursor:pointer}
+    .primary-btn:hover{filter:brightness(.96)}
+
+    /* Lists */
+    ul.list-items{padding-left:18px;margin:0;color:#33475b}
+
+    /* Chat/Notif panel */
+    #chatPanel{position:fixed;right:18px;bottom:18px;width:360px;max-height:70vh;background:var(--card);border-radius:12px;box-shadow:0 12px 40px rgba(10,30,80,0.12);overflow:hidden;display:flex;flex-direction:column;z-index:120;display:none}
+    #chatHeader{background:linear-gradient(90deg,var(--accent),var(--accent-dark));color:white;padding:12px 14px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+    #chatMessages{padding:12px;overflow:auto;flex:1}
+    .chat-msg{margin:8px 0;padding:8px 10px;border-radius:10px;max-width:85%}
+    .from-nurse{background:#e9f7ff;border-left:4px solid var(--accent-dark);align-self:flex-start}
+    .from-parent{background:#fff7ea;border-left:4px solid var(--orange);align-self:flex-end}
+    #chatInputArea{display:flex;padding:10px;border-top:1px solid #eef6ff}
+
+    /* settings modal simple */
+    #settingsModal{position:fixed;inset:0;background:rgba(3,10,30,0.35);display:none;align-items:center;justify-content:center;z-index:200}
+    #settingsContent{background:var(--card);padding:20px;border-radius:12px;max-width:420px;width:92%}
+
+    /* Responsive */
+    @media (max-width:900px){
+      .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:80;width:100%;height:72px;display:flex;flex-direction:row;align-items:center;padding:10px;overflow:auto}
+      .titlebar{display:none}
+      main.main{margin-left:0;margin-top:88px;padding:16px}
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" aria-label="Menú principal">
+    <div class="logo"><i class="fa-solid fa-heart-pulse"></i> MediCare</div>
+    <nav>
+      <ul>
+        <li><a href="#perfil" class="active"><i class="fa-regular fa-id-card"></i> Perfil</a></li>
+        <li><a href="#sintomas"><i class="fa-solid fa-pills"></i> Síntomas y Medicamentos</a></li>
+        <li><a href="#signos"><i class="fa-solid fa-heartbeat"></i> Signos Vitales</a></li>
+        <li><a href="#referencias"><i class="fa-solid fa-book-medical"></i> Referencias</a></li>
+        <li><a href="#farmacologia"><i class="fa-solid fa-capsules"></i> Farmacología</a></li>
+        <li><a href="#consultas"><i class="fa-solid fa-notes-medical"></i> Consultas y Gestión</a></li>
+        <li><a href="#borrar" style="color:#e03f3f"><i class="fa-solid fa-trash"></i> Borrar Datos</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- TOPBAR -->
+  <div class="titlebar"><i class="fa-solid fa-heart-pulse"></i> MediCare</div>
+  <header class="topbar" role="banner" aria-label="Barra superior">
+    <div style="font-weight:800;color:var(--accent)">MediCare - Gestión Escolar</div>
+
+    <div class="controls">
+      <select id="roleSelector" class="role-select" title="Seleccionar modo">
+        <option value="nurse">Enfermera</option>
+        <option value="parent">Padre/Madre</option>
+        <option value="admin">Administrador</option>
+      </select>
+
+      <button id="selectStudentBtn" class="btn" title="Seleccionar estudiante" aria-haspopup="listbox" aria-expanded="false">
+        <i class="fa-solid fa-user-graduate"></i> <span id="selectStudentText">Seleccionar estudiante</span> <i class="fa-solid fa-caret-down" style="margin-left:8px;color:var(--muted)"></i>
+      </button>
+
+      <div style="position:relative">
+        <button id="btnNotif" class="btn" title="Notificaciones"><i class="fa-solid fa-bell"></i></button>
+        <span id="notifDot" style="position:absolute;right:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--orange);display:none;border:2px solid #fff"></span>
+      </div>
+
+      <button id="btnChatToggle" class="btn" title="Abrir chat"><i class="fa-solid fa-comments"></i></button>
+      <button id="btnSettings" class="btn" title="Ajustes"><i class="fa-solid fa-gear"></i></button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main" role="main" id="mainContent">
+    <div id="infoBanner" class="info-banner"><i class="fa-solid fa-info"></i> Seleccione un estudiante para comenzar.</div>
+
+    <!-- PERFIL -->
+    <section id="perfil" class="card" aria-label="Perfil del Estudiante">
+      <h2 style="margin:0 0 10px;display:flex;align-items:center;gap:10px"><i class="fa-regular fa-id-card"></i> Perfil del Estudiante</h2>
+      <p style="color:#556;font-size:0.95rem;margin-top:0">Datos generales y de contacto del representante.</p>
+
+      <form id="formPerfil" class="card" style="padding:18px;margin-top:12px">
+        <div class="form-row">
+          <div>
+            <label for="nombreCompleto">Nombre Completo</label>
+            <input type="text" id="nombreCompleto" name="nombreCompleto" placeholder="Nombre del estudiante" autocomplete="off" required>
+          </div>
+          <div>
+            <label for="fechaNacimiento">Fecha de Nacimiento</label>
+            <input type="date" id="fechaNacimiento" name="fechaNacimiento" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="cursoGrado">Curso / Grado</label>
+            <select id="cursoGrado" name="cursoGrado" required>
+              <option value="">Seleccione Curso/Grado</option>
+              <optgroup label="Primaria">
+                <option>1er Grado</option><option>2do Grado</option><option>3er Grado</option>
+                <option>4to Grado</option><option>5to Grado</option><option>6to Grado</option>
+              </optgroup>
+              <optgroup label="Secundaria">
+                <option>7mo Grado</option><option>8vo Grado</option><option>9no Grado</option><option>10mo Grado</option>
+              </optgroup>
+              <optgroup label="Bachillerato en Ciencias">
+                <option>1er Bachillerato Ciencias</option>
+                <option>2do Bachillerato Ciencias</option>
+                <option>3er Bachillerato Ciencias</option>
+              </optgroup>
+              <optgroup label="Bachillerato en Contabilidad">
+                <option>1er Bachillerato Contabilidad</option>
+                <option>2do Bachillerato Contabilidad</option>
+                <option>3er Bachillerato Contabilidad</option>
+              </optgroup>
+              <optgroup label="Bachillerato en Informática">
+                <option>1er Bachillerato Informática</option>
+                <option>2do Bachillerato Informática</option>
+                <option>3er Bachillerato Informática</option>
+              </optgroup>
+            </select>
+          </div>
+          <div>
+            <label for="identificacion">Identificación</label>
+            <input type="text" id="identificacion" name="identificacion" placeholder="Número de identificación" autocomplete="off" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="nombrePadre">Nombre del Padre/Madre/Representante</label>
+            <input type="text" id="nombrePadre" name="nombrePadre" placeholder="Nombre del representante" autocomplete="off">
+          </div>
+          <div>
+            <label for="emailPadre">Correo electrónico del representante</label>
+            <input type="email" id="emailPadre" name="emailPadre" placeholder="ejemplo@correo.com" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="telefonoPadre">Teléfono / WhatsApp del representante (código país + número)</label>
+            <input type="text" id="telefonoPadre" name="telefonoPadre" placeholder="+593XXXXXXXXX">
+          </div>
+          <div>
+            <label for="alergias">Alergias</label>
+            <textarea id="alergias" name="alergias" placeholder="Detalle alergias conocidas, separadas por comas"></textarea>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="condicionesCronicas">Condiciones Crónicas</label>
+            <textarea id="condicionesCronicas" name="condicionesCronicas" placeholder="Detalle condiciones médicas crónicas"></textarea>
+          </div>
+          <div>
+            <label for="medicamentosActuales">Medicamentos Actuales</label>
+            <textarea id="medicamentosActuales" name="medicamentosActuales" placeholder="Medicamentos que el estudiante consume actualmente"></textarea>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:center;margin-top:6px">
+          <button type="submit" class="primary-btn" id="saveProfileBtn">Guardar Perfil</button>
+          <button type="button" id="sendNotifBtn" class="btn" title="Enviar notificación al representante"><i class="fa-solid fa-paper-plane"></i> Enviar notificación</button>
+          <button type="button" id="waBtn" class="btn" title="Enviar por WhatsApp (abrirá la app/web)"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- SINTOMAS -->
+    <section id="sintomas" class="card" aria-label="Síntomas">
+      <h2 style="margin:0 0 10px"><i class="fa-solid fa-pills"></i> Síntomas y Medicamentos</h2>
+      <form id="formSintomas">
+        <div class="form-row">
+          <div style="flex:1">
+            <label for="sintomas">Síntomas</label>
+            <textarea id="sintomas" name="sintomas" placeholder="Describa los síntomas actuales"></textarea>
+          </div>
+        </div>
+        <div class="form-row">
+          <div style="flex:1">
+            <label for="medicamentosLectura">Medicamentos sugeridos / Alternativas</label>
+            <textarea id="medicamentosLectura" name="medicamentosLectura" readonly></textarea>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button type="submit" class="primary-btn">Guardar Información</button>
+          <button id="notifyParentFromSymptoms" type="button" class="btn">Notificar representante</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- SIGNOS VITALES -->
+    <section id="signos" class="card" aria-label="Signos vitales">
+      <h2 style="margin:0 0 10px"><i class="fa-solid fa-heartbeat"></i> Signos Vitales</h2>
+      <form id="formSignos">
+        <div class="form-row">
+          <div><label for="presionArterial">Presión Arterial</label><input type="text" id="presionArterial" placeholder="120/80"></div>
+          <div><label for="pulso">Pulso (BPM)</label><input type="number" id="pulso" placeholder="70"></div>
+          <div><label for="temperatura">Temperatura (°C)</label><input type="number" step="0.1" id="temperatura" placeholder="36.5"></div>
+          <div><label for="frecuenciaRespiratoria">Frecuencia Respiratoria</label><input type="number" id="frecuenciaRespiratoria" placeholder="16"></div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="primary-btn" type="submit">Registrar Signos</button>
+          <button id="notifyParentFromSignos" type="button" class="btn">Notificar representante</button>
+        </div>
+      </form>
+
+      <div class="list-container" style="margin-top:12px">
+        <h3>Historial de signos vitales</h3>
+        <ul id="listaSignos" class="list-items"></ul>
+      </div>
+    </section>
+
+    <!-- REFERENCIAS -->
+    <section id="referencias" class="card" aria-label="Referencias médicas">
+      <h2 style="margin:0 0 10px"><i class="fa-solid fa-book-medical"></i> Referencias</h2>
+      <p>Enfermedades comunes, síntomas, tratamiento y prevención.</p>
+      <ul>
+        <li>
+          <strong>Gripe (Influenza):</strong> Síntomas: fiebre, dolor de cabeza, tos, congestión. Tratamiento: reposo, líquidos, antipiréticos (Paracetamol). Prevención: vacunación anual, higiene de manos.
+        </li>
+        <li>
+          <strong>Resfriado común:</strong> Síntomas: estornudos, congestión nasal, dolor de garganta. Tratamiento: reposo, líquidos, descongestionantes según edad. Prevención: higiene, evitar contacto cercano.
+        </li>
+        <li>
+          <strong>Alergia (rinitis alérgica):</strong> Síntomas: estornudos, picor nasal, ojos llorosos. Tratamiento: antihistamínicos (Loratadina), evitar alérgenos. Prevención: control ambiental, tratamiento preventivo en época de alta exposición.
+        </li>
+        <li>
+          <strong>Asma:</strong> Síntomas: dificultad para respirar, sibilancias, tos. Tratamiento: broncodilatadores (salbutamol), control con inhaladores preventivos. Prevención: evitar desencadenantes, plan de acción asmática.
+        </li>
+        <li>
+          <strong>Gastroenteritis:</strong> Síntomas: diarrea, vómito, dolor abdominal. Tratamiento: rehidratación oral (suero), dieta blanda, evaluación médica si hay deshidratación. Prevención: higiene de alimentos y manos.
+        </li>
+        <li>
+          <strong>Conjuntivitis:</strong> Síntomas: ojo rojo, secreción, picor. Tratamiento: higiene ocular, colirios según origen (bacteriana/viral/alérgica). Prevención: evitar compartir toallas, buena higiene.
+        </li>
+        <li>
+          <strong>Hipersensibilidad a medicamentos:</strong> Síntomas: erupción, dificultad para respirar. Tratamiento: suspensión del fármaco y consulta médica urgente. Prevención: anotar alergias en el expediente y alertar al personal.
+        </li>
+        <!-- Puedes añadir más aquí -->
+      </ul>
+    </section>
+
+    <!-- FARMACOLOGÍA -->
+    <section id="farmacologia" class="card" aria-label="Farmacología">
+      <h2 style="margin:0 0 10px"><i class="fa-solid fa-capsules"></i> Farmacología</h2>
+      <p>Información de medicamentos comunes, componentes, usos y alternativas.</p>
+      <ul>
+        <li><strong>Paracetamol (Acetaminofén):</strong> Uso: analgésico y antipirético. Dosis: según edad y peso. Componentes: paracetamol. Alternativas: ibuprofeno (si no hay contraindicación). Precaución: evitar sobredosis por daño hepático.</li>
+        <li><strong>Ibuprofeno:</strong> Uso: analgésico, antiinflamatorio. Componentes: ibuprofeno. Alternativas: paracetamol si hay restricción GI. Precaución: no usar en alergia a AINEs o úlceras activas.</li>
+        <li><strong>Amoxicilina:</strong> Uso: antibiótico (infecciones bacterianas). Componentes: amoxicilina. Alternativas: azitromicina si hay alergia a penicilinas (según criterio médico). Precaución: uso solo con prescripción médica.</li>
+        <li><strong>Loratadina:</strong> Uso: antihistamínico para alergias. Componentes: loratadina. Alternativas: cetirizina. Precaución: vigilar somnolencia en algunos casos.</li>
+        <li><strong>Salbutamol (Inhalador):</strong> Uso: broncodilatador para asma. Componentes: salbutamol. Alternativas: terbutalina según prescripción. Precaución: seguir plan de inhaladores del paciente.</li>
+        <!-- más medicamentos si lo deseas -->
+      </ul>
+    </section>
+
+    <!-- CONSULTAS / GESTIÓN -->
+    <section id="consultas" class="card" aria-label="Consultas y Gestión">
+      <h2 style="margin:0 0 10px"><i class="fa-solid fa-notes-medical"></i> Consultas y Gestión</h2>
+      <form id="formConsultas">
+        <div class="form-row">
+          <div><label for="tratamiento">Tratamiento</label><input type="text" id="tratamiento" placeholder="Descripción del tratamiento"></div>
+          <div><label for="fechaVisita">Fecha de Visita</label><input type="date" id="fechaVisita"></div>
+        </div>
+        <button class="primary-btn" type="submit">Agregar Seguimiento</button>
+      </form>
+
+      <div class="list-container" style="margin-top:12px">
+        <h3>Historial de visitas y tratamientos</h3>
+        <ul id="listaConsultas" class="list-items"></ul>
+      </div>
+    </section>
+
+    <!-- BORRAR DATOS -->
+    <section id="borrar" class="card" aria-label="Borrar datos">
+      <h2 style="margin:0 0 10px"><i class="fa-solid fa-trash"></i> Borrar Datos</h2>
+      <p style="color:#e03f3f;font-weight:800">Atención: esta acción eliminará todos los datos guardados en este navegador.</p>
+      <button id="btnBorrarDatos" class="primary-btn" style="background:#e03f3f">Borrar Todos los Datos</button>
+    </section>
+
+  </main>
+
+  <!-- CHAT / PANEL MENSAJES -->
+  <div id="chatPanel" role="dialog" aria-label="Mensajes">
+    <div id="chatHeader">
+      <div id="chatTitle">Mensajes</div>
+      <div><button id="chatClose" class="icon-btn" title="Cerrar chat"><i class="fa-solid fa-xmark"></i></button></div>
+    </div>
+    <div id="chatMessages" role="log" aria-live="polite"></div>
+    <div id="chatInputArea">
+      <input id="chatInput" type="text" placeholder="Escribe un mensaje..." style="flex:1;border-radius:8px;padding:8px;border:1px solid var(--muted)">
+      <button id="chatSendBtn" class="primary-btn" style="margin-left:8px">Enviar</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" aria-hidden="true">
+    <div id="settingsContent">
+      <h3 style="margin-top:0"><i class="fa-solid fa-gear"></i> Ajustes</h3>
+      <p>Configuraciones básicas de la aplicación.</p>
+      <div style="margin-top:12px">
+        <label for="defaultCourseSelect">Curso/Grado predeterminado</label>
+        <select id="defaultCourseSelect" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--muted)">
+          <option value="">(Sin selección)</option>
+          <optgroup label="Primaria"><option>1er Grado</option></optgroup>
+          <optgroup label="Secundaria"><option>7mo Grado</option></optgroup>
+          <optgroup label="Bachillerato en Ciencias"><option>1er Bachillerato Ciencias</option></optgroup>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button id="settingsCloseBtn" class="primary-btn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* -------------------------
+       Datos y elementos
+       ------------------------- */
+    let students = {}; // id -> student object
+    let selectedStudentId = null;
+    let currentRole = 'nurse'; // nurse | parent | admin
+
+    // Elements
+    const infoBanner = document.getElementById('infoBanner');
+    const selectStudentBtn = document.getElementById('selectStudentBtn');
+    const selectStudentText = document.getElementById('selectStudentText');
+    const studentListBox = document.createElement('div'); // popup simple
+    studentListBox.style.position='absolute'; studentListBox.style.right='0'; studentListBox.style.top='64px';
+    studentListBox.style.background='#fff'; studentListBox.style.boxShadow='0 6px 24px rgba(10,30,80,0.08)';
+    studentListBox.style.borderRadius='10px'; studentListBox.style.padding='8px'; studentListBox.style.display='none';
+    studentListBox.style.maxHeight='320px'; studentListBox.style.overflow='auto'; studentListBox.setAttribute('role','listbox');
+    document.body.appendChild(studentListBox);
+
+    const roleSelector = document.getElementById('roleSelector');
+    const notifDot = document.getElementById('notifDot');
+    const btnNotif = document.getElementById('btnNotif');
+    const btnChatToggle = document.getElementById('btnChatToggle');
+    const chatPanel = document.getElementById('chatPanel');
+    const chatMessages = document.getElementById('chatMessages');
+    const chatInput = document.getElementById('chatInput');
+    const chatSendBtn = document.getElementById('chatSendBtn');
+    const chatClose = document.getElementById('chatClose');
+
+    // Forms & inputs
+    const formPerfil = document.getElementById('formPerfil');
+    const formSintomas = document.getElementById('formSintomas');
+    const formSignos = document.getElementById('formSignos');
+    const formConsultas = document.getElementById('formConsultas');
+
+    const listaSignos = document.getElementById('listaSignos');
+    const listaConsultas = document.getElementById('listaConsultas');
+    const listaStudentPopup = studentListBox;
+
+    const saveProfileBtn = document.getElementById('saveProfileBtn');
+    const sendNotifBtn = document.getElementById('sendNotifBtn');
+    const waBtn = document.getElementById('waBtn');
+
+    const notifBox = document.getElementById('notifDot');
+
+    const settingsModal = document.getElementById('settingsModal');
+    const settingsCloseBtn = document.getElementById('settingsCloseBtn');
+
+    /* -------------------------
+       Storage: carga y guarda
+       ------------------------- */
+    function loadFromStorage(){
+      try{
+        const s = localStorage.getItem('estudiantes_v2');
+        students = s ? JSON.parse(s) : {};
+      }catch(e){
+        students = {};
+      }
+      const defaultRole = localStorage.getItem('medicare_default_role') || 'nurse';
+      currentRole = defaultRole;
+      roleSelector.value = defaultRole;
+    }
+    function saveToStorage(){
+      localStorage.setItem('estudiantes_v2', JSON.stringify(students));
+    }
+
+    /* -------------------------
+       Utilidades
+       ------------------------- */
+    function generateStudentId(data){
+      const base = ((data.nombreCompleto || '') + '_' + (data.identificacion || '')).toLowerCase().trim();
+      return base.replace(/\s+/g,'_').replace(/[^a-z0-9_]/g,'') || ('est_'+Date.now());
+    }
+    function updateInfoBanner(msg, ok=true){
+      infoBanner.textContent = msg;
+      infoBanner.style.background = ok ? 'linear-gradient(90deg,#d6eadf,#e9fbf0)' : '#ffdede';
+      infoBanner.style.color = ok ? '#1f5d3f' : '#7a1a1a';
+    }
+
+    /* -------------------------
+       Render lista estudiantes (popup)
+       ------------------------- */
+    function renderStudentList(){
+      listaStudentPopup.innerHTML = '';
+      const keys = Object.keys(students);
+      if(!keys.length){
+        const p = document.createElement('div'); p.textContent='(No hay estudiantes guardados)'; p.style.opacity='0.7';
+        listaStudentPopup.appendChild(p); return;
+      }
+      keys.forEach(id=>{
+        const s = students[id];
+        const item = document.createElement('div');
+        item.style.padding='8px'; item.style.borderRadius='8px'; item.style.cursor='pointer';
+        item.style.display='flex'; item.style.justifyContent='space-between'; item.style.alignItems='center';
+        item.innerHTML = `<div style="font-weight:700">${escapeHtml(s.nombreCompleto || 'Sin nombre')}</div><div style="font-size:0.85rem;color:#666">${escapeHtml(s.cursoGrado||'')}</div>`;
+        item.addEventListener('click', ()=>{
+          selectStudent(id);
+          toggleStudentList(false);
+        });
+        listaStudentPopup.appendChild(item);
+      });
+    }
+    function toggleStudentList(force){
+      const isOpen = listaStudentPopup.style.display === 'block';
+      if(force === undefined) listaStudentPopup.style.display = isOpen?'none':'block';
+      else listaStudentPopup.style.display = force?'block':'none';
+      selectStudentBtn.setAttribute('aria-expanded', (listaStudentPopup.style.display==='block').toString());
+    }
+
+    /* -------------------------
+       Selección de estudiante
+       ------------------------- */
+    function selectStudent(id){
+      if(!students[id]) return;
+      selectedStudentId = id;
+      const s = students[id];
+      selectStudentText.textContent = s.nombreCompleto || 'Seleccionado';
+      loadStudentDataToForm(s);
+      updateMedicamentosAlternativos();
+      populateSignos(s.signosVitales || []);
+      populateConsultas(s.consultas || []);
+      renderInboxIndicator();
+      showSection('perfil');
+      updateInfoBanner(`Estudiante seleccionado: ${s.nombreCompleto} - ${s.cursoGrado}`);
+    }
+
+    function loadStudentDataToForm(data){
+      formPerfil.nombreCompleto.value = data.nombreCompleto || '';
+      formPerfil.fechaNacimiento.value = data.fechaNacimiento || '';
+      formPerfil.cursoGrado.value = data.cursoGrado || '';
+      formPerfil.identificacion.value = data.identificacion || '';
+      formPerfil.nombrePadre.value = data.nombrePadre || '';
+      formPerfil.emailPadre.value = data.emailPadre || '';
+      formPerfil.telefonoPadre.value = data.telefonoPadre || '';
+      formPerfil.alergias.value = data.alergias || '';
+      formPerfil.condicionesCronicas.value = data.condicionesCronicas || '';
+      formPerfil.medicamentosActuales.value = data.medicamentosActuales || '';
+      formSintomas.sintomas.value = data.sintomas || '';
+    }
+
+    function clearForms(){
+      formPerfil.reset();
+      formSintomas.reset();
+      formSignos.reset();
+      formConsultas.reset();
+      listaSignos.innerHTML = '';
+      listaConsultas.innerHTML = '';
+      selectStudentText.textContent = 'Seleccionar estudiante';
+      selectedStudentId = null;
+    }
+
+    /* -------------------------
+       Signos y Consultas
+       ------------------------- */
+    function populateSignos(signos){
+      listaSignos.innerHTML = '';
+      if(!signos || !signos.length){ listaSignos.innerHTML = '<li>No hay registros aún.</li>'; return; }
+      signos.forEach(s=>{
+        const li = document.createElement('li');
+        li.textContent = `[${s.fecha}] Presión: ${s.presion||'-'} | Pulso: ${s.pulso||'-'} BPM | Temp: ${s.temperatura||'-'} °C | FR: ${s.frecuenciaRespiratoria||'-'}`;
+        listaSignos.appendChild(li);
+      });
+    }
+    function populateConsultas(consultas){
+      listaConsultas.innerHTML = '';
+      if(!consultas || !consultas.length){ listaConsultas.innerHTML = '<li>No hay registros aún.</li>'; return; }
+      consultas.forEach(c=>{
+        const li = document.createElement('li');
+        li.textContent = `[${c.fechaVisita}] ${c.tratamiento}`;
+        listaConsultas.appendChild(li);
+      });
+    }
+
+    /* -------------------------
+       Guardar perfil (funcionalidad restaurada)
+       ------------------------- */
+    formPerfil.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const profileData = {
+        nombreCompleto: formPerfil.nombreCompleto.value.trim(),
+        fechaNacimiento: formPerfil.fechaNacimiento.value,
+        cursoGrado: formPerfil.cursoGrado.value,
+        identificacion: formPerfil.identificacion.value.trim(),
+        nombrePadre: formPerfil.nombrePadre.value.trim(),
+        emailPadre: formPerfil.emailPadre.value.trim(),
+        telefonoPadre: formPerfil.telefonoPadre.value.trim(),
+        alergias: formPerfil.alergias.value.trim(),
+        condicionesCronicas: formPerfil.condicionesCronicas.value.trim(),
+        medicamentosActuales: formPerfil.medicamentosActuales.value.trim(),
+        sintomas: formSintomas.sintomas.value.trim(),
+        signosVitales: (selectedStudentId && students[selectedStudentId] && students[selectedStudentId].signosVitales) || [],
+        consultas: (selectedStudentId && students[selectedStudentId] && students[selectedStudentId].consultas) || [],
+        messages: (selectedStudentId && students[selectedStudentId] && students[selectedStudentId].messages) || []
+      };
+      if(!profileData.nombreCompleto){
+        alert('Ingrese el nombre del estudiante.');
+        return;
+      }
+      const id = generateStudentId(profileData);
+      selectedStudentId = id;
+      students[id] = profileData;
+      saveToStorage();
+      renderStudentList();
+      updateInfoBanner(`Perfil guardado: ${profileData.nombreCompleto} - ${profileData.cursoGrado}`);
+      alert('Perfil guardado correctamente.');
+    });
+
+    /* -------------------------
+       Síntomas form
+       ------------------------- */
+    formSintomas.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      if(!selectedStudentId){ alert('Seleccione o guarde un perfil primero.'); return; }
+      students[selectedStudentId].sintomas = formSintomas.sintomas.value.trim();
+      saveToStorage();
+      updateInfoBanner('Síntomas guardados.');
+      alert('Información de síntomas guardada.');
+    });
+
+    /* -------------------------
+       Signos form
+       ------------------------- */
+    formSignos.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      if(!selectedStudentId){ alert('Seleccione o guarde un perfil primero.'); return; }
+      if(!formSignos.presionArterial.value && !formSignos.pulso.value && !formSignos.temperatura.value && !formSignos.frecuenciaRespiratoria.value){
+        alert('Ingrese al menos un signo vital.'); return;
+      }
+      const newSigno = {
+        fecha: new Date().toLocaleString(),
+        presion: formSignos.presionArterial.value.trim(),
+        pulso: formSignos.pulso.value.trim(),
+        temperatura: formSignos.temperatura.value.trim(),
+        frecuenciaRespiratoria: formSignos.frecuenciaRespiratoria.value.trim()
+      };
+      if(!students[selectedStudentId].signosVitales) students[selectedStudentId].signosVitales = [];
+      students[selectedStudentId].signosVitales.unshift(newSigno);
+      saveToStorage();
+      populateSignos(students[selectedStudentId].signosVitales);
+      alert('Signos vitales registrados.');
+      formSignos.reset();
+    });
+
+    /* -------------------------
+       Consultas form
+       ------------------------- */
+    formConsultas.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      if(!selectedStudentId){ alert('Seleccione o guarde un perfil primero.'); return; }
+      if(!document.getElementById('tratamiento').value.trim() || !document.getElementById('fechaVisita').value){
+        alert('Complete ambos campos.'); return;
+      }
+      const newConsulta = {
+        tratamiento: document.getElementById('tratamiento').value.trim(),
+        fechaVisita: document.getElementById('fechaVisita').value
+      };
+      if(!students[selectedStudentId].consultas) students[selectedStudentId].consultas = [];
+      students[selectedStudentId].consultas.unshift(newConsulta);
+      saveToStorage();
+      populateConsultas(students[selectedStudentId].consultas);
+      alert('Seguimiento agregado.');
+      formConsultas.reset();
+    });
+
+    /* -------------------------
+       Borrar todos los datos
+       ------------------------- */
+    document.getElementById('btnBorrarDatos').addEventListener('click', ()=>{
+      if(confirm('¿Seguro desea borrar todos los datos? Esta acción no se puede deshacer.')){
+        localStorage.removeItem('estudiantes_v2');
+        students = {};
+        selectedStudentId = null;
+        clearForms();
+        renderStudentList();
+        updateInfoBanner('Todos los datos han sido eliminados', false);
+      }
+    });
+
+    /* -------------------------
+       Medicamentos alternativos según alergias
+       ------------------------- */
+    function updateMedicamentosAlternativos(){
+      if(!selectedStudentId){ document.getElementById('medicamentosLectura').value=''; return; }
+      const alergias = (students[selectedStudentId].alergias || '').toLowerCase();
+      let alternativas = "Paracetamol, Ibuprofeno, Amoxicilina";
+      if(alergias.includes('ibuprofeno')) alternativas = "Alternativa: Paracetamol, consultar médico para antibiótico si procede.";
+      else if(alergias.includes('paracetamol')) alternativas = "Alternativa: Ibuprofeno (si no existe contraindicación), consultar médico.";
+      document.getElementById('medicamentosLectura').value = alternativas;
+    }
+
+    /* -------------------------
+       Mensajería interna (Enfermera -> Padre)
+       ------------------------- */
+    function sendMessageToParent(studentId, text){
+      if(!studentId || !students[studentId]){ alert('Seleccione un estudiante primero.'); return; }
+      const student = students[studentId];
+      const msg = {
+        from: 'Enfermera',
+        to: student.emailPadre || student.telefonoPadre || 'representante',
+        text: text,
+        date: new Date().toLocaleString(),
+        read: false
+      };
+      if(!student.messages) student.messages = [];
+      student.messages.unshift(msg);
+      saveToStorage();
+      renderInboxIndicator();
+      // Mostrar notificación visual
+      notifDot.style.display = 'inline-block';
+      alert('Notificación enviada al representante (interno).');
+    }
+
+    function renderInboxIndicator(){
+      // muestra punto si hay mensajes no leídos para el representante seleccionado
+      let anyUnread = false;
+      Object.values(students).forEach(s=>{
+        if(s.messages && s.messages.some(m=>!m.read && m.to)) anyUnread = true;
+      });
+      notifDot.style.display = anyUnread ? 'inline-block' : 'none';
+    }
+
+    // Botón para enviar notificación desde perfil
+    sendNotifBtn.addEventListener('click', ()=>{
+      if(!selectedStudentId){ alert('Seleccione un estudiante.'); return; }
+      const text = prompt('Escribe el mensaje para el representante (ej: "Su representado está en área de enfermería con síntomas..."):');
+      if(!text) return;
+      sendMessageToParent(selectedStudentId, text);
+    });
+
+    // Botón WhatsApp: abre wa.me con número y mensaje (usuario debe confirmar en WhatsApp)
+    waBtn.addEventListener('click', ()=>{
+      if(!selectedStudentId){ alert('Seleccione un estudiante.'); return; }
+      const s = students[selectedStudentId];
+      const phone = (s.telefonoPadre || '').replace(/\s+/g,'');
+      if(!phone){ alert('No hay teléfono registrado para el representante.'); return; }
+      const text = encodeURIComponent('Mensaje desde MediCare: ' + (prompt('Mensaje para enviar por WhatsApp (visible al representante):') || 'Notificación desde la enfermería.'));
+      const cleaned = phone.replace(/\D/g,''); // números solamente
+      // abrir link wa.me
+      window.open('https://wa.me/' + cleaned + '?text=' + text, '_blank');
+    });
+
+    /* -------------------------
+       Notificaciones desde síntomas/signos
+       ------------------------- */
+    document.getElementById('notifyParentFromSymptoms').addEventListener('click', ()=>{
+      if(!selectedStudentId){ alert('Seleccione un estudiante.'); return; }
+      const text = 'Su representado presenta síntomas registrados en la enfermería: ' + (document.getElementById('sintomas').value || '(no detallado)');
+      sendMessageToParent(selectedStudentId, text);
+    });
+    document.getElementById('notifyParentFromSignos').addEventListener('click', ()=>{
+      if(!selectedStudentId){ alert('Seleccione un estudiante.'); return; }
+      const text = 'Se registraron signos vitales recientes en la enfermería. Recomendamos revisarlos en la app.';
+      sendMessageToParent(selectedStudentId, text);
+    });
+
+    /* -------------------------
+       Panel chat (modo padre): ver mensajes del representante
+       ------------------------- */
+    function openChatPanel(){
+      chatPanel.style.display = 'flex';
+      chatMessages.innerHTML = '';
+      if(currentRole === 'parent'){
+        // listar mensajes dirigidos al representante seleccionado por email/phone
+        if(!selectedStudentId){
+          chatMessages.innerHTML = '<div style="padding:12px;color:#666">Seleccione a su representado desde "Seleccionar estudiante".</div>';
+          return;
+        }
+        const s = students[selectedStudentId];
+        const msgs = s.messages || [];
+        if(!msgs.length){
+          chatMessages.innerHTML = '<div style="padding:12px;color:#666">No hay mensajes aún.</div>';
+        } else {
+          msgs.slice(0,200).forEach(m=>{
+            const div = document.createElement('div');
+            div.className = 'chat-msg ' + (m.from === 'Enfermera' ? 'from-nurse' : 'from-parent');
+            div.innerHTML = `<div style="font-size:0.85rem;margin-bottom:6px"><strong>${escapeHtml(m.from)}</strong> · <span style="color:#666;font-weight:600">${escapeHtml(m.date)}</span></div><div>${escapeHtml(m.text)}</div>`;
+            chatMessages.appendChild(div);
+            m.read = true; // marcar como leído al abrir
+          });
+          saveToStorage();
+          renderInboxIndicator();
+        }
+      } else if(currentRole === 'nurse'){
+        chatMessages.innerHTML = '<div style="padding:12px;color:#666">Modo enfermera: use "Enviar notificación" en el perfil o el chat para responder.</div>';
+      } else if(currentRole === 'admin'){
+        chatMessages.innerHTML = '<div style="padding:12px;color:#666">Modo administrador: puede ver registros y gestionar usuarios (próximamente).</div>';
+      }
+    }
+
+    chatSendBtn.addEventListener('click', ()=>{
+      const txt = chatInput.value.trim(); if(!txt) return;
+      if(currentRole === 'parent'){
+        // padre responde (mensaje almacenado)
+        if(!selectedStudentId){ alert('Seleccione a su representado.'); return; }
+        const s = students[selectedStudentId];
+        if(!s.messages) s.messages = [];
+        const msgObj = {from: 'Padre/Madre', to: 'Enfermera', text: txt, date: new Date().toLocaleString(), read: false};
+        s.messages.unshift(msgObj);
+        saveToStorage();
+        chatInput.value = '';
+        openChatPanel();
+        alert('Mensaje enviado (interno).');
+      } else {
+        alert('Solo el representante puede enviar mensajes desde este panel. Cambie el modo a "Padre/Madre".');
+      }
+    });
+    chatClose.addEventListener('click', ()=>{ chatPanel.style.display='none' });
+
+    /* -------------------------
+       Toggle chat desde topbar
+       ------------------------- */
+    btnChatToggle.addEventListener('click', ()=>{
+      // Si rol es nurse abrimos panel para enviar, si parent abrimos inbox
+      openChatPanel();
+      chatPanel.style.display = 'flex';
+    });
+
+    /* -------------------------
+       Render/Mostrar secciones y navegación lateral
+       ------------------------- */
+    function showSection(id){
+      document.querySelectorAll('main.main > section.card').forEach(sec=>{
+        sec.style.display = (sec.id === id) ? 'block' : 'none';
+      });
+      document.querySelectorAll('nav a').forEach(link=>{
+        link.classList.toggle('active', link.getAttribute('href') === '#'+id);
+      });
+      if(id === 'perfil' && !selectedStudentId) updateInfoBanner("Seleccione o registre un estudiante usando 'Seleccionar estudiante'.");
+    }
+    document.querySelectorAll('nav a').forEach(link=>{
+      link.addEventListener('click', (e)=>{
+        e.preventDefault();
+        const id = link.getAttribute('href').substring(1);
+        showSection(id);
+      });
+    });
+
+    /* -------------------------
+       Role change (nurse, parent, admin)
+       ------------------------- */
+    roleSelector.addEventListener('change', ()=>{
+      currentRole = roleSelector.value;
+      localStorage.setItem('medicare_default_role', currentRole);
+      updateInfoBanner('Modo cambiado a: ' + (currentRole === 'nurse' ? 'Enfermera' : (currentRole==='parent'?'Padre/Madre':'Administrador')));
+      // adaptar UI básico
+      if(currentRole === 'parent'){
+        // padres solo ven perfil y mensajes
+        showSection('perfil');
+      }
+      renderStudentList();
+      renderInboxIndicator();
+    });
+
+    /* -------------------------
+       Seleccionar estudiante popup control
+       ------------------------- */
+    selectStudentBtn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      renderStudentList();
+      toggleStudentList();
+    });
+    document.addEventListener('click', ()=> toggleStudentList(false));
+
+    /* -------------------------
+       Notificaciones (mostrar resumen)
+       ------------------------- */
+    btnNotif.addEventListener('click', ()=>{
+      // simple: mostrar cuantos mensajes no leídos hay para representantes
+      let unread = 0;
+      Object.values(students).forEach(s=>{
+        if(s.messages) unread += s.messages.filter(m=>!m.read && m.to).length;
+      });
+      alert('Mensajes no leídos para representantes: ' + unread);
+    });
+
+    /* -------------------------
+       Render mensajes al seleccionar padre (modo parent)
+       ------------------------- */
+    function openParentInboxForSelected(){
+      if(currentRole !== 'parent') return;
+      openChatPanel();
+    }
+
+    /* -------------------------
+       Inicialización
+       ------------------------- */
+    function initApp(){
+      loadFromStorage();
+      renderStudentList();
+      clearForms();
+      // show default section
+      showSection('perfil');
+      renderInboxIndicator();
+      updateInfoBanner('Seleccione un estudiante para comenzar a registrar o consultar información médica.');
+    }
+
+    // escapeHtml simple
+    function escapeHtml(unsafe){
+      if(!unsafe) return '';
+      return String(unsafe).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+    }
+
+    // Render student lists on load
+    window.addEventListener('load', initApp);
+  </script>
+
+<!-- ================= MARCO LEGAL Y AUTORIZACIONES ================= -->
+<div id="legalOverlay" style="position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; display:flex; align-items:center; justify-content:center;">
+  <div style="background:#0f172a; color:#e5e7eb; max-width:900px; width:95%; padding:25px; border-radius:18px; box-shadow:0 0 25px rgba(0,0,0,.6); overflow-y:auto; max-height:90vh;">
+    <h2 style="color:#38bdf8;">Consentimiento informado, marco legal y uso de datos</h2>
+
+    <p>
+      Esta aplicación institucional tiene como finalidad apoyar el control, registro y comunicación
+      relacionada con la atención básica de salud escolar, dirigida a estudiantes, personal de enfermería
+      y representantes legales.
+    </p>
+
+    <h3>Marco legal y principios</h3>
+    <ul>
+      <li>Protección de datos personales conforme a la normativa vigente.</li>
+      <li>Principio de confidencialidad, seguridad y uso responsable de la información.</li>
+      <li>Uso exclusivo con fines educativos, preventivos y de salud escolar.</li>
+      <li>Acceso limitado únicamente a personal autorizado.</li>
+    </ul>
+
+    <h3>Autorizaciones del representante legal</h3>
+    <p>Al aceptar, el representante autoriza expresamente:</p>
+    <ul>
+      <li>El registro y tratamiento de los datos personales del estudiante dentro del sistema.</li>
+      <li>El almacenamiento de información relacionada con síntomas, observaciones y controles básicos.</li>
+      <li>La comunicación interna entre enfermería y el representante mediante esta aplicación.</li>
+      <li>La administración de medicación básica previamente autorizada, cuando sea necesaria.</li>
+    </ul>
+
+    <h3>Protección de la información</h3>
+    <p>
+      La institución se compromete a resguardar la información personal, evitando su divulgación,
+      uso indebido o acceso no autorizado, garantizando su uso únicamente para los fines establecidos.
+    </p>
+
+    <label style="display:flex; gap:10px; margin-top:15px; align-items:flex-start;">
+      <input type="checkbox" id="acceptLegal">
+      <span>He leído y acepto los términos, autorizaciones y políticas de protección de datos.</span>
+    </label>
+
+    <button id="acceptLegalBtn"
+      style="margin-top:20px; padding:12px 24px; border:none; border-radius:12px;
+      background:#38bdf8; color:#0f172a; font-weight:bold; cursor:pointer;"
+      disabled>
+      Aceptar y continuar
+    </button>
+  </div>
+</div>
+
+<script>
+  const legalOverlay = document.getElementById("legalOverlay");
+  const acceptCheckbox = document.getElementById("acceptLegal");
+  const acceptBtn = document.getElementById("acceptLegalBtn");
+
+
+
+  acceptCheckbox.addEventListener("change", () => {
+    acceptBtn.disabled = !acceptCheckbox.checked;
+  });
+
+  acceptBtn.addEventListener("click", () => {
+    legalOverlay.style.display = "none";
+  });
+</script>
+<!-- ================= FIN MARCO LEGAL ================= -->
+
+</body>
+</html>
